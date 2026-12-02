@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>AI Document Forensics</title>
+<style>
+body{font-family:Arial;background:#f4f7fb;margin:0;color:#18212f}
+.container{max-width:900px;margin:40px auto;padding:25px}
+.card{background:#fff;border-radius:16px;padding:25px;box-shadow:0 8px 30px #00000014;margin-bottom:20px}
+button{background:#1d4ed8;color:#fff;border:0;border-radius:10px;padding:12px 20px}
+input{padding:12px;border:1px solid #ccd4e0;border-radius:10px;width:100%;box-sizing:border-box}
+pre{white-space:pre-wrap;background:#f1f5f9;padding:15px;border-radius:10px}
+</style></head>
+<body><div class="container">
+<div class="card"><h1>AI Document Forensics</h1>
+<p>Upload a certificate/document for AI-assisted first-level fraud screening.</p>
+<input id="file" type="file" accept=".jpg,.jpeg,.png,.pdf"><br><br>
+<button onclick="analyze()">Analyze Document</button></div>
+<div id="result"></div></div>
+<script>
+async function analyze(){
+ const f=document.getElementById('file').files[0];
+ if(!f){alert('Choose a file first.');return;}
+ const fd=new FormData();fd.append('file',f);
+ document.getElementById('result').innerHTML='<div class="card"><p>Analyzing...</p></div>';
+ const r=await fetch('/analyze',{method:'POST',body:fd});const d=await r.json();
+ if(d.error){document.getElementById('result').innerHTML='<div class="card"><b>Error:</b> '+d.error+'</div>';return;}
+ document.getElementById('result').innerHTML='<div class="card"><h2>'+d.status+
+ '</h2><p><b>Risk Score: '+d.risk_score+'/100</b></p><h3>Evidence</h3><ul>'+
+ d.evidence.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>OCR</h3><pre>'+
+ (d.ocr.text||'OCR unavailable or no text detected.')+'</pre><h3>Image analysis</h3><pre>'+
+ JSON.stringify(d.image,null,2)+'</pre><h3>Limitations</h3><ul>'+
+ d.limitations.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>';
+}
+</script></body></html>
